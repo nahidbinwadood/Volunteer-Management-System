@@ -46,6 +46,13 @@ const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
+  // Serverless pool sizing: each warm instance owns its own pool and the
+  // driver defaults maxPoolSize to 100, so a few instances can exhaust the
+  // Atlas M0 limit of 500 connections with idle sockets alone.
+  maxPoolSize: 5,
+  minPoolSize: 0,
+  maxIdleTimeMS: 10000,
+  serverSelectionTimeoutMS: 5000,
   serverApi: {
     version: ServerApiVersion.v1,
     strict: true,
